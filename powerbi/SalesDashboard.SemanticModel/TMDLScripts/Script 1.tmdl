@@ -1,0 +1,356 @@
+createOrReplace
+
+	expression DataFolder = "C:\Users\s\Documents\ecommerce-sales-analytics\data\processed\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+	table customers
+
+		column customer_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: customer_id
+
+		column customer_name
+			dataType: string
+			summarizeBy: none
+			sourceColumn: customer_name
+
+		column segment
+			dataType: string
+			summarizeBy: none
+			sourceColumn: segment
+
+		partition customers = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "customers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {{"customer_id", type text}, {"customer_name", type text}, {"segment", type text}}, "en-US")
+					in
+					    Typed
+
+	table products
+
+		column product_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: product_id
+
+		column product_name
+			dataType: string
+			summarizeBy: none
+			sourceColumn: product_name
+
+		column category
+			dataType: string
+			summarizeBy: none
+			sourceColumn: category
+
+		column sub_category
+			dataType: string
+			summarizeBy: none
+			sourceColumn: sub_category
+
+		partition products = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "products.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {{"product_id", type text}, {"product_name", type text}, {"category", type text}, {"sub_category", type text}}, "en-US")
+					in
+					    Typed
+
+	table regional_managers
+
+		column regional_manager
+			dataType: string
+			summarizeBy: none
+			sourceColumn: regional_manager
+
+		column region
+			dataType: string
+			summarizeBy: none
+			sourceColumn: region
+
+		partition regional_managers = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "regional_managers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {{"regional_manager", type text}, {"region", type text}}, "en-US")
+					in
+					    Typed
+
+	table orders
+
+		column order_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: order_id
+
+		column order_date
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: order_date
+
+		column ship_date
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: ship_date
+
+		column ship_mode
+			dataType: string
+			summarizeBy: none
+			sourceColumn: ship_mode
+
+		column customer_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: customer_id
+
+		column country
+			dataType: string
+			summarizeBy: none
+			sourceColumn: country
+
+		column city
+			dataType: string
+			summarizeBy: none
+			sourceColumn: city
+
+		column state
+			dataType: string
+			summarizeBy: none
+			sourceColumn: state
+
+		column postal_code
+			dataType: string
+			summarizeBy: none
+			sourceColumn: postal_code
+
+		column region
+			dataType: string
+			summarizeBy: none
+			sourceColumn: region
+
+		column city_state
+			dataType: string
+			summarizeBy: none
+			sourceColumn: city_state
+			dataCategory: City
+
+		column days_to_ship
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: days_to_ship
+
+		column is_returned
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: is_returned
+
+		partition orders = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {{"order_id", type text}, {"order_date", type date}, {"ship_date", type date}, {"ship_mode", type text}, {"customer_id", type text}, {"country", type text}, {"city", type text}, {"state", type text}, {"postal_code", type text}, {"region", type text}, {"city_state", type text}, {"days_to_ship", Int64.Type}, {"is_returned", Int64.Type}}, "en-US")
+					in
+					    Typed
+
+	table Sales
+
+		column row_id
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: row_id
+
+		column order_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: order_id
+
+		column product_id
+			dataType: string
+			summarizeBy: none
+			sourceColumn: product_id
+
+		column quantity
+			dataType: int64
+			summarizeBy: sum
+			sourceColumn: quantity
+
+		column sales
+			dataType: double
+			summarizeBy: sum
+			sourceColumn: sales
+
+		column discount
+			dataType: double
+			summarizeBy: sum
+			sourceColumn: discount
+
+		column profit
+			dataType: double
+			summarizeBy: sum
+			sourceColumn: profit
+
+		column cost
+			dataType: double
+			summarizeBy: sum
+			sourceColumn: cost
+
+		column 'Customer ID' = RELATED ( orders[customer_id] )
+			dataType: string
+			summarizeBy: none
+
+		column 'Discount Band' = SWITCH ( TRUE (), Sales[discount] = 0, "1. None", Sales[discount] <= 0.2, "2. 1-20%", Sales[discount] <= 0.4, "3. 21-40%", "4. Over 40%" )
+			dataType: string
+			summarizeBy: none
+
+		partition Sales = m
+			mode: import
+			source =
+					let
+					    Source = Csv.Document(File.Contents(DataFolder & "order_items.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					    Typed = Table.TransformColumnTypes(Promoted, {{"row_id", Int64.Type}, {"order_id", type text}, {"product_id", type text}, {"quantity", Int64.Type}, {"sales", type number}, {"discount", type number}, {"profit", type number}, {"cost", type number}}, "en-US")
+					in
+					    Typed
+
+	table DimDate
+		dataCategory: Time
+
+		column Date
+			dataType: dateTime
+			isKey
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: Date
+
+		column Year
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: Year
+
+		column 'Month No'
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: Month No
+
+		column Month
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Month
+			sortByColumn: 'Month No'
+
+		column 'Year-Month'
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Year-Month
+
+		column Quarter
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Quarter
+
+		partition DimDate = m
+			mode: import
+			source =
+					let
+					    Start = #date(2014, 1, 1),
+					    End = #date(2017, 12, 31),
+					    Dates = List.Dates(Start, Duration.Days(End - Start) + 1, #duration(1, 0, 0, 0)),
+					    T = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+					    Typed = Table.TransformColumnTypes(T, {{"Date", type date}}),
+					    Y = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+					    MN = Table.AddColumn(Y, "Month No", each Date.Month([Date]), Int64.Type),
+					    M = Table.AddColumn(MN, "Month", each Date.ToText([Date], "MMM", "en-US"), type text),
+					    YM = Table.AddColumn(M, "Year-Month", each Date.ToText([Date], "yyyy-MM", "en-US"), type text),
+					    Q = Table.AddColumn(YM, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text)
+					in
+					    Q
+
+	table _Measures
+
+		measure Revenue = SUM ( Sales[sales] )
+			formatString: \$#,0;(\$#,0);\$#,0
+
+		measure Profit = SUM ( Sales[profit] )
+			formatString: \$#,0;(\$#,0);\$#,0
+
+		measure 'Profit Margin %' = DIVIDE ( [Profit], [Revenue] )
+			formatString: 0.0%;-0.0%;0.0%
+
+		measure Orders = DISTINCTCOUNT ( Sales[order_id] )
+			formatString: #,0
+
+		measure Customers = DISTINCTCOUNT ( Sales[Customer ID] )
+			formatString: #,0
+
+		measure 'Units Sold' = SUM ( Sales[quantity] )
+			formatString: #,0
+
+		measure 'Avg Order Value' = DIVIDE ( [Revenue], [Orders] )
+			formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+
+		measure 'Returned Orders' = CALCULATE ( [Orders], orders[is_returned] = 1 )
+			formatString: #,0
+
+		measure 'Return Rate %' = DIVIDE ( [Returned Orders], [Orders] )
+			formatString: 0.0%;-0.0%;0.0%
+
+		measure 'Revenue LY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+
+		measure 'Revenue YoY %' = DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+			formatString: 0.0%;-0.0%;0.0%
+
+		measure 'Profit LY' = CALCULATE ( [Profit], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+			formatString: \$#,0;(\$#,0);\$#,0
+
+		measure 'Profit YoY %' = DIVIDE ( [Profit] - [Profit LY], [Profit LY] )
+			formatString: 0.0%;-0.0%;0.0%
+
+		measure 'Avg Discount %' = AVERAGE ( Sales[discount] )
+			formatString: 0.0%;-0.0%;0.0%
+
+		column Value
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: Value
+
+		partition _Measures = m
+			mode: import
+			source =
+					let
+					    Source = #table(type table [Value = Int64.Type], {})
+					in
+					    Source
+
+	relationship Sales_orders
+		fromColumn: Sales.order_id
+		toColumn: orders.order_id
+
+	relationship Sales_products
+		fromColumn: Sales.product_id
+		toColumn: products.product_id
+
+	relationship orders_customers
+		fromColumn: orders.customer_id
+		toColumn: customers.customer_id
+
+	relationship orders_regions
+		fromColumn: orders.region
+		toColumn: regional_managers.region
+
+	relationship orders_dates
+		fromColumn: orders.order_date
+		toColumn: DimDate.Date

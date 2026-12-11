@@ -1,0 +1,25 @@
+table regional_managers
+	lineageTag: ce6c6ff4-5540-40ca-a616-be8525270055
+
+	column regional_manager
+		dataType: string
+		lineageTag: d877cc16-7aae-4c2d-9d39-f0fa431a5916
+		summarizeBy: none
+		sourceColumn: regional_manager
+
+	column region
+		dataType: string
+		lineageTag: bf2ef8d9-245c-445d-9084-94079a1eb06d
+		summarizeBy: none
+		sourceColumn: region
+
+	partition regional_managers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "regional_managers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"regional_manager", type text}, {"region", type text}}, "en-US")
+				in
+				    Typed
+

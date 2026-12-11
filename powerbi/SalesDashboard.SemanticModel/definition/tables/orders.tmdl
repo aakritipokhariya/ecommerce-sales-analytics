@@ -1,0 +1,107 @@
+table orders
+	lineageTag: 5cc0648c-7a8d-43ac-84fe-5b73fa105eba
+
+	column order_id
+		dataType: string
+		lineageTag: 40d57d5b-640f-43ef-b197-cc9ec43c5459
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 32f5ecb6-087b-4b7e-80ab-23a66e78d1f4
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ship_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 90966def-90e6-4c11-911c-3bcc76e99be1
+		summarizeBy: none
+		sourceColumn: ship_date
+
+		variation Variation
+			isDefault
+			relationship: c1c7043c-1444-4585-b694-00ae4945c033
+			defaultHierarchy: LocalDateTable_45bb5ee8-dc6f-4236-87a3-a269d2d09c80.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ship_mode
+		dataType: string
+		lineageTag: 4fe0b124-2ac4-46f1-836c-aed3c51eb9c6
+		summarizeBy: none
+		sourceColumn: ship_mode
+
+	column customer_id
+		dataType: string
+		lineageTag: b2b38f6f-ccba-4775-854c-a3ac66ce77c0
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column country
+		dataType: string
+		lineageTag: 88b177d4-7914-42e0-8e2d-77d466f13902
+		summarizeBy: none
+		sourceColumn: country
+
+	column city
+		dataType: string
+		lineageTag: a77f7662-fa7e-4f99-97c3-1c0d3d2f6b60
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: 5c50c33e-8692-498c-ab62-04bba193ed64
+		summarizeBy: none
+		sourceColumn: state
+
+	column postal_code
+		dataType: string
+		lineageTag: 94d5815c-1039-4b3d-bf10-9820c903a18b
+		summarizeBy: none
+		sourceColumn: postal_code
+
+	column region
+		dataType: string
+		lineageTag: 6ea24a4f-60ce-4f8a-b7e9-ab2164ddb312
+		summarizeBy: none
+		sourceColumn: region
+
+	column city_state
+		dataType: string
+		lineageTag: d1e28032-c4fb-413c-baba-d99e6e4c106f
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city_state
+
+	column days_to_ship
+		dataType: int64
+		lineageTag: 9625b8e8-8fda-4d31-b5d7-63dfc2c59463
+		summarizeBy: sum
+		sourceColumn: days_to_ship
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_returned
+		dataType: int64
+		lineageTag: 50466ed3-76e0-4764-a94d-0f8970bbcb94
+		summarizeBy: sum
+		sourceColumn: is_returned
+
+		annotation SummarizationSetBy = Automatic
+
+	partition orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"order_id", type text}, {"order_date", type date}, {"ship_date", type date}, {"ship_mode", type text}, {"customer_id", type text}, {"country", type text}, {"city", type text}, {"state", type text}, {"postal_code", type text}, {"region", type text}, {"city_state", type text}, {"days_to_ship", Int64.Type}, {"is_returned", Int64.Type}}, "en-US")
+				in
+				    Typed
+

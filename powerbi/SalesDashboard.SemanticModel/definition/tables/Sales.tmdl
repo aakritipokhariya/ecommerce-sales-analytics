@@ -1,0 +1,71 @@
+table Sales
+	lineageTag: 618b6b74-7114-444a-a22a-11212cce9b9b
+
+	column row_id
+		dataType: int64
+		lineageTag: 1bd74649-9dd1-41a1-9274-33332be82cec
+		summarizeBy: none
+		sourceColumn: row_id
+
+	column order_id
+		dataType: string
+		lineageTag: c6e80826-434e-4859-b42a-a7e5c4eaeef7
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column product_id
+		dataType: string
+		lineageTag: e1babdaa-359c-4f8a-bcde-3527a657b612
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column quantity
+		dataType: int64
+		lineageTag: b119df9f-c5b8-4256-ab61-978802e2b8ff
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column sales
+		dataType: double
+		lineageTag: 331068a6-bd11-43af-a1ff-2e3e5ad39be3
+		summarizeBy: sum
+		sourceColumn: sales
+
+	column discount
+		dataType: double
+		lineageTag: c59c8aad-e05d-4e4a-b5e7-d4c5475fd0e8
+		summarizeBy: sum
+		sourceColumn: discount
+
+	column profit
+		dataType: double
+		lineageTag: 01a2eb36-98d8-4e41-965c-f69bde1db860
+		summarizeBy: sum
+		sourceColumn: profit
+
+	column cost
+		dataType: double
+		lineageTag: 71603a26-9388-4421-b929-58796e447739
+		summarizeBy: sum
+		sourceColumn: cost
+
+	column 'Customer ID' = RELATED ( orders[customer_id] )
+		dataType: string
+		lineageTag: d5d32192-5469-477a-9cf2-b6e971031e92
+		summarizeBy: none
+
+	column 'Discount Band' = SWITCH ( TRUE (), Sales[discount] = 0, "1. None", Sales[discount] <= 0.2, "2. 1-20%", Sales[discount] <= 0.4, "3. 21-40%", "4. Over 40%" )
+		dataType: string
+		lineageTag: aab506ae-7794-48da-91be-ccffc0cbae74
+		summarizeBy: none
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "order_items.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"row_id", Int64.Type}, {"order_id", type text}, {"product_id", type text}, {"quantity", Int64.Type}, {"sales", type number}, {"discount", type number}, {"profit", type number}, {"cost", type number}}, "en-US")
+				in
+				    Typed
+

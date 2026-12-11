@@ -1,0 +1,25 @@
+relationship Sales_orders
+	fromColumn: Sales.order_id
+	toColumn: orders.order_id
+
+relationship Sales_products
+	fromColumn: Sales.product_id
+	toColumn: products.product_id
+
+relationship orders_customers
+	fromColumn: orders.customer_id
+	toColumn: customers.customer_id
+
+relationship orders_regions
+	fromColumn: orders.region
+	toColumn: regional_managers.region
+
+relationship orders_dates
+	fromColumn: orders.order_date
+	toColumn: DimDate.Date
+
+relationship c1c7043c-1444-4585-b694-00ae4945c033
+	joinOnDateBehavior: datePartOnly
+	fromColumn: orders.ship_date
+	toColumn: LocalDateTable_45bb5ee8-dc6f-4236-87a3-a269d2d09c80.Date
+

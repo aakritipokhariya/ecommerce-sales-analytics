@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Commerce Customer &amp; Sales Analytics</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { margin: 0; background: #f4f6f9; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 24px 18px 40px; }
+</style>
+</head>
+<body>
+<main class="page sd">
+  <h1 class="sd-title">E-Commerce Customer &amp; Sales Analytics</h1>
+  <p class="sd-sub">Sample Superstore orders, 2014–2017 · built with Python, SQL, Excel and Power BI ·
+    <a href="https://github.com/aakritipokhariya/ecommerce-sales-analytics">code on GitHub</a></p>
+  <p class="sd-takeaway" id="takeaway">Loading…</p>
+
+  <div class="sd-filters" role="group" aria-label="Filters">
+    <label>Year<select id="f-year"></select></label>
+    <label>Month<select id="f-month"></select></label>
+    <label>City<select id="f-city"></select></label>
+    <label>Category<select id="f-category"></select></label>
+    <label>Customer<input id="f-customer" list="customer-list" placeholder="All customers" autocomplete="off"></label>
+    <datalist id="customer-list"></datalist>
+    <button class="sd-reset" id="f-reset" type="button">Reset filters</button>
+  </div>
+
+  <div class="sd-kpis">
+    <div class="sd-card"><p class="sd-kpi-label">Revenue</p><p class="sd-kpi-value" data-kpi="revenue">—</p><p class="sd-kpi-change" data-change="revenue"></p></div>
+    <div class="sd-card"><p class="sd-kpi-label">Profit</p><p class="sd-kpi-value" data-kpi="profit">—</p><p class="sd-kpi-change" data-change="profit"></p></div>
+    <div class="sd-card"><p class="sd-kpi-label">Profit margin</p><p class="sd-kpi-value" data-kpi="margin">—</p><p class="sd-kpi-change" data-change="margin"></p></div>
+    <div class="sd-card"><p class="sd-kpi-label">Orders</p><p class="sd-kpi-value" data-kpi="orders">—</p><p class="sd-kpi-change" data-change="orders"></p></div>
+    <div class="sd-card"><p class="sd-kpi-label">Customers</p><p class="sd-kpi-value" data-kpi="customers">—</p><p class="sd-kpi-change" data-change="customers"></p></div>
+    <div class="sd-card"><p class="sd-kpi-label">Avg order value</p><p class="sd-kpi-value" data-kpi="aov">—</p><p class="sd-kpi-change" data-change="aov"></p></div>
+    <div class="sd-card"><p class="sd-kpi-label">Return rate</p><p class="sd-kpi-value" data-kpi="returnRate">—</p><p class="sd-kpi-note">share of orders returned</p></div>
+  </div>
+
+  <div class="sd-grid">
+    <section class="sd-card sd-wide">
+      <h2>Monthly revenue and profit</h2>
+      <p class="sd-legend"><span id="leg-rev">Revenue</span><span id="leg-profit">Profit</span></p>
+      <div class="sd-chart" id="c-monthly"></div>
+    </section>
+    <section class="sd-card">
+      <h2>Revenue by category</h2>
+      <p class="sd-note">Point at a bar for profit and margin.</p>
+      <div class="sd-chart" id="c-category"></div>
+    </section>
+    <section class="sd-card">
+      <h2>Profit margin by discount level</h2>
+      <p class="sd-note">Discounts above 20% lose money.</p>
+      <div class="sd-chart" id="c-discount"></div>
+    </section>
+    <section class="sd-card">
+      <h2>Profit by sub-category</h2>
+      <p class="sd-note">Red bars lose money.</p>
+      <div class="sd-chart" id="c-subcat"></div>
+    </section>
+    <section class="sd-card">
+      <h2>Return rate by region</h2>
+      <p class="sd-note">Share of orders that were returned.</p>
+      <div class="sd-chart" id="c-returns"></div>
+    </section>
+    <section class="sd-card">
+      <h2>Top 10 cities by revenue</h2>
+      <div class="sd-table-wrap"><table class="sd-table">
+        <thead><tr><th>City</th><th class="sd-num">Revenue</th><th class="sd-num">Profit</th><th class="sd-num">Orders</th></tr></thead>
+        <tbody id="t-cities"></tbody></table></div>
+    </section>
+    <section class="sd-card">
+      <h2>Top 10 customers by revenue</h2>
+      <div class="sd-table-wrap"><table class="sd-table">
+        <thead><tr><th>Customer</th><th class="sd-num">Revenue</th><th class="sd-num">Profit</th><th class="sd-num">Orders</th></tr></thead>
+        <tbody id="t-customers"></tbody></table></div>
+    </section>
+  </div>
+
+  <details class="sd-foot">
+    <summary>How the numbers are calculated</summary>
+    <p>Revenue is sales after discount. Profit comes from the dataset. Orders and customers are distinct counts.
+      Return rate is returned orders divided by orders. Changes (▲▼) compare the chosen year with the year before,
+      using the same filters. Source: Tableau "Sample – Superstore" dataset, cleaned with Python (see the repository).</p>
+  </details>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  const all = SD.prepare(SD.decode(window.SALES_DATA));
+  const colors = SD.FALLBACK;
+  const opts = SD.options(all);
+  const f = { ...SD.EMPTY_FILTERS };
+  const $ = (id) => document.getElementById(id);
+  document.getElementById('leg-rev').style.color = colors[0];
+  document.getElementById('leg-profit').style.color = colors[1];
+
+  SD.fillSelect($('f-year'), opts.year, 'All years');
+  SD.fillSelect($('f-month'), opts.month, 'All months', '', opts.monthLabels);
+  SD.fillSelect($('f-city'), opts.city, 'All cities');
+  SD.fillSelect($('f-category'), opts.category, 'All categories');
+  opts.customer.forEach((c) => $('customer-list').appendChild(new Option(c)));
+
+  function render() {
+    const rows = SD.applyFilters(all, f);
+    SD.drawSentence($('takeaway'), rows, all, f);
+    document.querySelectorAll('[data-kpi]').forEach((el) => SD.drawKpi(el, rows, el.dataset.kpi));
+    document.querySelectorAll('[data-change]').forEach((el) =>
+      SD.drawKpiChange(el, rows, all, f, el.dataset.change, true));
+    SD.drawMonthly($('c-monthly'), rows, colors);
+    SD.drawCategory($('c-category'), rows, colors);
+    SD.drawDiscount($('c-discount'), rows, colors);
+    SD.drawSubcategory($('c-subcat'), rows, colors);
+    SD.drawRegionReturns($('c-returns'), rows, colors);
+    SD.drawTop($('t-cities'), rows, 'city');
+    SD.drawTop($('t-customers'), rows, 'customer');
+  }
+
+  for (const k of ['year', 'month', 'city', 'category']) {
+    $(`f-${k}`).addEventListener('change', (e) => { f[k] = e.target.value; render(); });
+  }
+  $('f-customer').addEventListener('change', (e) => {
+    const v = e.target.value.trim();
+    f.customer = opts.customer.includes(v) ? v : '';
+    if (!f.customer) e.target.value = '';
+    render();
+  });
+  $('f-reset').addEventListener('click', () => {
+    Object.assign(f, SD.EMPTY_FILTERS);
+    ['year', 'month', 'city', 'category'].forEach((k) => { $(`f-${k}`).value = ''; });
+    $('f-customer').value = '';
+    render();
+  });
+  let w = window.innerWidth;
+  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 20) { w = window.innerWidth; render(); } });
+  render();
+})();
+</script>
+</body>
+</html>

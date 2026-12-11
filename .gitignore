@@ -1,0 +1,28 @@
+# raw download (re-created by `python run_pipeline.py`)
+data/raw/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# secrets
+.env
+
+# Office / Power BI temp files
+~$*
+*.pbix.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Power BI local cache and per-user settings
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# run logs
+logs/

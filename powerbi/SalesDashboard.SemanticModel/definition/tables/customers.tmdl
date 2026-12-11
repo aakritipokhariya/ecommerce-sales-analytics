@@ -1,0 +1,31 @@
+table customers
+	lineageTag: b375a8d5-7f69-4b5d-b5f1-68864b7e74be
+
+	column customer_id
+		dataType: string
+		lineageTag: 6c053628-5e59-4fc8-b075-0d9bf33b01a6
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_name
+		dataType: string
+		lineageTag: d328adf6-a6f1-495a-9a96-427acddd5de3
+		summarizeBy: none
+		sourceColumn: customer_name
+
+	column segment
+		dataType: string
+		lineageTag: 43c0401b-9416-40da-bd1e-652ccb7d75b7
+		summarizeBy: none
+		sourceColumn: segment
+
+	partition customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "customers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_id", type text}, {"customer_name", type text}, {"segment", type text}}, "en-US")
+				in
+				    Typed
+

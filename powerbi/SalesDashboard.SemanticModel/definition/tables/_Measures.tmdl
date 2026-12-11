@@ -1,0 +1,74 @@
+table _Measures
+	lineageTag: 1ec42f76-c3b5-445e-8688-b9727f0d8711
+
+	measure Revenue = SUM ( Sales[sales] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 1bcd37f8-6c8b-4ebc-aaec-6693774919df
+
+	measure Profit = SUM ( Sales[profit] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c3e4cb4c-6924-47b3-bd31-fbb8177e0d33
+
+	measure 'Profit Margin %' = DIVIDE ( [Profit], [Revenue] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0cb26121-8e7c-4515-ae8f-664d3ac5e35b
+
+	measure Orders = DISTINCTCOUNT ( Sales[order_id] )
+		formatString: #,0
+		lineageTag: 4bf23f6d-aebb-4f90-86f6-e69743daeb10
+
+	measure Customers = DISTINCTCOUNT ( Sales[Customer ID] )
+		formatString: #,0
+		lineageTag: 5913a921-6db0-4f6b-9eec-fcc61f1eff87
+
+	measure 'Units Sold' = SUM ( Sales[quantity] )
+		formatString: #,0
+		lineageTag: 14fbc445-ec19-4dca-8f58-bc2937b3dc1e
+
+	measure 'Avg Order Value' = DIVIDE ( [Revenue], [Orders] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 9cf1ae59-d835-41cf-94ee-17441986d537
+
+	measure 'Returned Orders' = CALCULATE ( [Orders], orders[is_returned] = 1 )
+		formatString: #,0
+		lineageTag: e160781b-f251-48e6-85e6-a80c2902320f
+
+	measure 'Return Rate %' = DIVIDE ( [Returned Orders], [Orders] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: ad3a5d18-561d-49d5-8501-92b5f7c086b8
+
+	measure 'Revenue LY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: cc694670-91cf-435d-b923-142d57604fda
+
+	measure 'Revenue YoY %' = DIVIDE ( [Revenue] - [Revenue LY], [Revenue LY] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c60254ec-0f98-4c9d-a406-bcaa44b80548
+
+	measure 'Profit LY' = CALCULATE ( [Profit], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: e4585c28-7326-43bd-bc34-0b5d10e0e7fb
+
+	measure 'Profit YoY %' = DIVIDE ( [Profit] - [Profit LY], [Profit LY] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 296dd55b-dc0b-4589-8406-ad17d6921948
+
+	measure 'Avg Discount %' = AVERAGE ( Sales[discount] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0d82ab4e-ec07-4c2f-a4ec-2a2115e3aba1
+
+	column Value
+		dataType: int64
+		isHidden
+		lineageTag: 0eecccd8-79ba-4b10-b97f-70626ce5364c
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Value = Int64.Type], {})
+				in
+				    Source
+

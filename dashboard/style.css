@@ -1,0 +1,55 @@
+/* Shared dashboard styles. Uses the Claude dashboard's tokens when present, with plain fallbacks. */
+.sd { font-family: var(--font-anthropic-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+      color: var(--color-fg, #1d2433); }
+.sd-title { font-family: var(--font-anthropic-serif, Georgia, serif); font-weight: 400;
+            font-size: var(--cds-font-size-title, 1.7rem); margin: 0 0 4px; }
+.sd-sub { color: var(--color-fg-muted, #5b6475); margin: 0 0 4px; font-size: var(--cds-font-size-body, 0.95rem); }
+.sd-takeaway { margin: 10px 0 16px; font-size: var(--cds-font-size-heading, 1.05rem); min-height: 1.4em; }
+
+.sd-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+              align-items: end; margin-bottom: 16px; }
+.sd-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px;
+                    color: var(--color-fg-muted, #5b6475); }
+.sd-filters select:not(.dash-select), .sd-filters input { font: inherit; font-size: 14px; padding: 6px 8px; min-width: 0;
+                    border: 1px solid var(--color-border-line, #d0d5dd); border-radius: 6px;
+                    background-color: var(--color-bg, #fff); color: var(--color-fg, #1d2433); }
+.sd-filters .dash-select { width: 100%; min-width: 0; }
+.sd-reset { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 6px; cursor: pointer;
+            border: 1px solid var(--color-border-line, #d0d5dd); background: var(--color-panel, #f7f8fa);
+            color: var(--color-fg, #1d2433); }
+
+.sd-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.sd-card { background: var(--color-panel, #fff); border: 1px solid var(--color-border-line, #e3e6eb);
+           border-radius: var(--cds-radius, 10px); padding: var(--cds-pad-lg, 14px); min-width: 0; }
+.sd-kpi-label { font-size: 12px; color: var(--color-fg-muted, #5b6475); margin: 0 0 4px; }
+.sd-kpi-value { font-family: var(--font-anthropic-serif, Georgia, serif); font-weight: 400; font-size: 1.6rem;
+                font-variant-numeric: tabular-nums; margin: 0; white-space: nowrap; }
+.sd-kpi-change { font-size: 12px; margin: 4px 0 0; }
+.sd-kpi-change:empty { display: none; }
+.sd-kpi-note { font-size: 11px; color: var(--color-fg-muted, #5b6475); margin: 4px 0 0; }
+
+.sd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; margin-bottom: 12px; }
+.sd-card h2 { font-size: var(--cds-font-size-heading, 1rem); font-weight: var(--cds-font-weight-medium, 600); margin: 0 0 2px; }
+.sd-card .sd-note { font-size: 12px; color: var(--color-fg-muted, #5b6475); margin: 0 0 8px; }
+.sd-chart { min-height: 180px; width: 100%; }
+.sd-chart svg { display: block; overflow: visible; }
+.sd-legend { display: flex; gap: 14px; font-size: 12px; color: var(--color-fg-muted, #5b6475); margin: 0 0 6px; }
+.sd-legend span::before { content: ""; display: inline-block; width: 10px; height: 3px; margin-right: 5px; vertical-align: middle;
+                          background: currentColor; }
+.sd-empty { color: var(--color-fg-muted, #5b6475); font-size: 13px; padding: 20px 0; margin: 0; }
+
+.sd-tip { position: absolute; z-index: 5; pointer-events: none; font-size: 12px; line-height: 1.45; white-space: nowrap;
+          background: var(--cds-surface-popover, #fff); border: 1px solid var(--cds-border, #d0d5dd);
+          box-shadow: var(--cds-shadow-popover, 0 4px 14px rgba(0,0,0,.12)); border-radius: 6px; padding: 6px 9px;
+          color: var(--cds-text-secondary, #444); }
+.sd-tip-title { font-weight: 600; color: var(--color-fg, #1d2433); }
+
+.sd-table-wrap { overflow-x: auto; }
+.sd-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sd-table th { text-align: left; font-weight: 600; color: var(--color-fg-muted, #5b6475); font-size: 12px;
+               border-bottom: 1px solid var(--color-border-line, #e3e6eb); padding: 6px 6px; }
+.sd-table td { border-bottom: 1px solid var(--color-border-line, #eef0f3); padding: 6px 6px; }
+.sd-table .sd-num, .sd-table th.sd-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sd-foot { font-size: 12px; color: var(--color-fg-muted, #5b6475); margin-top: 14px; }
+.sd-foot summary { cursor: pointer; }
+.sd-wide { grid-column: 1 / -1; }

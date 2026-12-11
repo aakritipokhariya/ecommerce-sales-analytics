@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\s\Documents\ecommerce-sales-analytics\data\processed\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4aba3318-da3d-4128-9c56-0ec3787e4dd6
+
+	annotation PBI_ResultType = Text
+
