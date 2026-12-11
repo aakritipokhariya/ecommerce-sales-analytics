@@ -1,5 +1,7 @@
 # E-Commerce Customer & Sales Analytics
 
+![tests](https://github.com/aakritipokhariya/ecommerce-sales-analytics/actions/workflows/tests.yml/badge.svg)
+
 **Live dashboard: https://aakritipokhariya.github.io/ecommerce-sales-analytics/dashboard/**
 
 End-to-end analysis of 4 years of online orders (Tableau **Sample – Superstore**, a public dataset: 9,994 order lines, 5,009 orders, 793 customers, 531 US cities, 2014–2017).
